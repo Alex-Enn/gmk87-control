@@ -1,8 +1,12 @@
 import http from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { extname, join } from 'node:path';
+import { createWriteStream } from 'node:fs';
+import { readFile, mkdtemp, rm } from 'node:fs/promises';
+import { extname, join, basename } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import Busboy from 'busboy';
 import {
+  uploadImage,
   setLighting,
   readConfig,
   syncTime,
@@ -46,6 +50,42 @@ async function body(req) {
   return raw ? JSON.parse(raw) : {};
 }
 
+async function uploadForm(req) {
+  const dir = await mkdtemp(join(tmpdir(), 'gmk87-upload-'));
+  const files = {};
+  const fields = {};
+  try {
+    await new Promise((resolve, reject) => {
+      const parser = Busboy({ headers: req.headers, limits: { files: 2, fileSize: 25 * 1024 * 1024, fields: 4 } });
+      const writes = [];
+      parser.on('file', (name, stream, info) => {
+        if (!['slot0', 'slot1'].includes(name)) return stream.resume();
+        if (!info.mimeType.startsWith('image/')) return reject(new Error('Разрешены только изображения'));
+        const safeName = `${name}${extname(basename(info.filename)).toLowerCase() || '.img'}`;
+        const path = join(dir, safeName);
+        files[name] = path;
+        const out = createWriteStream(path);
+        stream.on('limit', () => reject(new Error('Файл больше 25 МБ')));
+        stream.pipe(out);
+        writes.push(new Promise((ok, fail) => out.on('finish', ok).on('error', fail)));
+      });
+      parser.on('field', (name, value) => { fields[name] = value; });
+      parser.on('error', reject);
+      parser.on('close', () => Promise.all(writes).then(resolve, reject));
+      req.pipe(parser);
+    });
+    if (!files.slot0 && !files.slot1) throw new Error('Выберите хотя бы одно изображение');
+    const slot0 = files.slot0 || files.slot1;
+    const slot1 = files.slot1 || files.slot0;
+    const delay = Math.max(60, Math.min(Number(fields.frameDuration) || 100, 2000));
+    await uploadImage(slot0, 0, { slot0File: slot0, slot1File: slot1, frameDuration: delay, showAfter: fields.showAfter !== 'false' });
+    return { dir, duplicated: !files.slot0 || !files.slot1 };
+  } catch (error) {
+    await rm(dir, { recursive: true, force: true });
+    throw error;
+  }
+}
+
 function validateLighting(value) {
   const u = value?.underglow;
   if (!u || typeof u !== 'object') throw new Error('Не переданы настройки подсветки');
@@ -80,6 +120,11 @@ async function api(req, res, path) {
   if (req.method === 'POST' && path === '/api/time') {
     await syncTime();
     return json(res, 200, { ok: true, synchronizedAt: new Date().toISOString() });
+  }
+  if (req.method === 'POST' && path === '/api/images') {
+    const result = await uploadForm(req);
+    await rm(result.dir, { recursive: true, force: true });
+    return json(res, 200, { ok: true, duplicated: result.duplicated, config: await readConfig() });
   }
   return json(res, 404, { ok: false, error: 'Команда не найдена' });
 }

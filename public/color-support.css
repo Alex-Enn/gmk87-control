@@ -18,3 +18,26 @@
   color: #7f899b;
   font-weight: 500;
 }
+.screen-card { margin-top: 14px; padding: 26px; }
+.screen-size { padding: 7px 11px; border: 1px solid var(--line); border-radius: 9px; color: var(--accent); font-weight: 800; }
+.screen-intro { max-width: 720px; margin-bottom: 20px; }
+.upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.drop-zone { min-height: 150px; border: 1px dashed #3b4659; border-radius: 15px; padding: 22px; position: relative; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; justify-content: center; align-items: center; background: #0d1118; }
+.drop-zone:hover { border-color: var(--accent); background: #111821; }
+.drop-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.drop-zone b, .drop-zone small, .slot-number { position: relative; z-index: 2; pointer-events: none; }
+.drop-zone small { color: var(--muted); margin-top: 4px; }
+.slot-number { position: absolute; top: 12px; left: 14px; color: #596477; font-size: 12px; }
+.drop-zone img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .38; }
+.drop-zone.has-file { border-style: solid; border-color: var(--accent); }
+.upload-options { display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center; margin-top: 22px; }
+.upload-options .switch-row { padding-right: 10px; }
+.upload-warning { margin: 4px 0 18px; color: #d9c49d; font-size: 13px; }
+.upload-actions { display: flex; gap: 18px; align-items: center; }
+.upload-actions .primary { width: min(280px, 100%); }
+.progress { flex: 1; height: 42px; border: 1px solid var(--line); border-radius: 11px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.progress i { position: absolute; inset: 0 auto 0 0; width: 8%; background: #9dff5b22; transition: width .25s; }
+.progress span { position: relative; z-index: 1; color: #cbd3df; font-size: 13px; }
+.progress.processing i { animation: hid-write 2.2s ease-in-out infinite; }
+@keyframes hid-write { 0% { width: 42%; } 50% { width: 88%; } 100% { width: 42%; } }
+@media(max-width:650px){.upload-grid,.upload-options{grid-template-columns:1fr}.upload-options{gap:10px}.upload-actions{display:block}.progress{margin-top:12px}}

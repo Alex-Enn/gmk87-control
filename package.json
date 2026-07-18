@@ -8,6 +8,7 @@
   "scripts": { "start": "node server.mjs", "check": "node --check server.mjs && node --check public/app.js" },
   "engines": { "node": ">=20" },
   "dependencies": {
+    "busboy": "^1.6.0",
     "gmk87-hid-uploader": "https://github.com/codedgar/gmk87-node/archive/f21738fdff9c06faf728bdb81242f1d0f7b1c49b.tar.gz"
   }
 }
