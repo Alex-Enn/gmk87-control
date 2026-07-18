@@ -58,4 +58,50 @@ $('#syncTime').onclick = () => busy(() => request('/api/time',{method:'POST'}),'
 $('#refresh').onclick = refresh;
 $('#effect').onchange = updateColorAvailability;
 $('#rainbow').onchange = updateColorAvailability;
+function preview(input, image, zone) {
+  const file = input.files[0];
+  if (!file) { image.hidden = true; zone.classList.remove('has-file'); return; }
+  image.src = URL.createObjectURL(file); image.hidden = false; zone.classList.add('has-file');
+  zone.querySelector('b').textContent = file.name;
+  zone.querySelector('small').textContent = `${(file.size / 1024 / 1024).toFixed(1)} МБ`;
+}
+async function prepareImage(file) {
+  if (!file || file.type === 'image/gif') return file;
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement('canvas'); canvas.width = 240; canvas.height = 135;
+  const ctx = canvas.getContext('2d');
+  const scale = Math.max(240 / bitmap.width, 135 / bitmap.height);
+  const width = bitmap.width * scale, height = bitmap.height * scale;
+  ctx.drawImage(bitmap, (240 - width) / 2, (135 - height) / 2, width, height);
+  bitmap.close();
+  const type = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+  const blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Не удалось уменьшить изображение')), type, .9));
+  return new File([blob], file.name.replace(/\.[^.]+$/, type === 'image/png' ? '.png' : '.jpg'), { type });
+}
+$('#slot0').onchange = () => preview($('#slot0'), $('#preview0'), $('#drop0'));
+$('#slot1').onchange = () => preview($('#slot1'), $('#preview1'), $('#drop1'));
+$('#uploadImages').onclick = async () => {
+  if (!$('#slot0').files[0] && !$('#slot1').files[0]) return toast('Выберите изображение', true);
+  const progress = $('#uploadProgress'); const bar = progress.querySelector('i'); const text = progress.querySelector('span');
+  progress.hidden = false; bar.style.width = '8%'; text.textContent = 'Подготовка изображения…'; document.querySelectorAll('button').forEach(b => b.disabled = true);
+  try {
+    const [file0, file1] = await Promise.all([prepareImage($('#slot0').files[0]), prepareImage($('#slot1').files[0])]);
+    const form = new FormData();
+    if (file0) form.append('slot0', file0);
+    if (file1) form.append('slot1', file1);
+    form.append('frameDuration', 560 - Number($('#gifSpeed').value));
+    form.append('showAfter', $('#showAfter').checked);
+    const xhr = new XMLHttpRequest();
+    const done = new Promise((resolve, reject) => {
+      xhr.upload.onprogress = e => { if (e.lengthComputable && e.loaded < e.total) { bar.style.width = `${8 + e.loaded/e.total*32}%`; text.textContent = `Отправка файла: ${Math.round(e.loaded/e.total*100)}%`; } };
+      xhr.upload.onload = () => { progress.classList.add('processing'); bar.style.width='45%'; text.textContent='Обработка и запись — это может занять несколько минут…'; };
+      xhr.onload = () => { try { const data=JSON.parse(xhr.responseText); xhr.status<400&&data.ok?resolve(data):reject(new Error(data.error||'Ошибка загрузки')); } catch { reject(new Error('Некорректный ответ сервера')); } };
+      xhr.onerror = () => reject(new Error('Соединение с локальным сервером потеряно'));
+    });
+    xhr.open('POST','/api/images'); xhr.send(form);
+    const data = await done; progress.classList.remove('processing'); bar.style.width='100%'; text.textContent='Готово'; render(data.config);
+    toast(data.duplicated ? 'Изображение записано в оба слота' : 'Оба изображения загружены');
+  } catch(e) { progress.classList.remove('processing'); bar.style.width='0'; text.textContent=e.message; toast(e.message,true); }
+  finally { document.querySelectorAll('button').forEach(b => b.disabled=false); setTimeout(()=>progress.hidden=true,3500); }
+};
 setInterval(() => $('#clock').textContent = new Date().toLocaleTimeString('ru-RU'),1000); refresh();

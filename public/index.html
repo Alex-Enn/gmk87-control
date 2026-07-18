@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>GMK87 Control</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="color-support.css">
 </head>
@@ -45,6 +46,18 @@
         <button id="syncTime" class="secondary">Синхронизировать часы</button>
         <div class="notice"><b>Безопасная запись</b><p>Перед изменением панель читает текущие 48 байт и сохраняет экран, изображения и остальные параметры.</p></div>
       </aside>
+    </section>
+
+    <section class="card screen-card">
+      <div class="card-title"><div><p class="label">ЭКРАН</p><h3>Изображения и GIF</h3></div><span class="screen-size">240 × 135</span></div>
+      <p class="muted screen-intro">Загрузка перезаписывает оба слота памяти. Выберите две картинки или одну — тогда она автоматически попадёт в оба слота.</p>
+      <div class="upload-grid">
+        <label class="drop-zone" id="drop0"><span class="slot-number">01</span><b>Первый слот</b><small>PNG, JPG или GIF</small><input id="slot0" type="file" accept="image/*"><img id="preview0" hidden></label>
+        <label class="drop-zone" id="drop1"><span class="slot-number">02</span><b>Второй слот</b><small>Необязательно</small><input id="slot1" type="file" accept="image/*"><img id="preview1" hidden></label>
+      </div>
+      <div class="upload-options"><label>Скорость GIF<input id="gifSpeed" type="range" min="60" max="500" value="460" step="10"><span class="range-scale"><small>Медленно</small><small>Быстро</small></span></label><label class="switch-row"><input id="showAfter" type="checkbox" checked><span class="switch"></span>Показать после загрузки</label></div>
+      <div class="upload-warning">Статичные картинки уменьшаются в браузере до 240 × 135. GIF обрабатываются с сохранением анимации, до 36 кадров суммарно. Во время записи не отключайте USB.</div>
+      <div class="upload-actions"><button id="uploadImages" class="primary">Загрузить на экран</button><div id="uploadProgress" class="progress" hidden><i></i><span>Подготовка…</span></div></div>
     </section>
     <footer>Работает локально · Данные не отправляются в интернет · VID 320F / PID 5055</footer>
   </main>
