@@ -1,0 +1,20 @@
+.color-row { margin-bottom: 8px; }
+#colorLabel.disabled { color: #697284; }
+#color:disabled { opacity: .25; cursor: not-allowed; }
+.field-hint {
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  border-left: 3px solid #ffbd59;
+  border-radius: 0 8px 8px 0;
+  background: #231d14;
+  color: #d9c49d;
+  font-size: 13px;
+}
+.range-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -18px;
+  margin-bottom: 18px;
+  color: #7f899b;
+  font-weight: 500;
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GMK87 Control</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="color-support.css">
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div><p class="eyebrow">ZUOYA · LOCAL HID CONTROL</p><h1>GMK87 <span>Control</span></h1></div>
+      <div id="device" class="device"><i></i><span>Подключение…</span></div>
+    </header>
+
+    <section class="hero card">
+      <div><p class="label">ТЕКУЩИЙ РЕЖИМ</p><h2 id="currentEffect">—</h2><p id="currentMeta" class="muted">Читаю конфигурацию клавиатуры</p></div>
+      <div id="glow" class="orb"></div>
+    </section>
+
+    <section class="presets">
+      <button data-preset="work"><b>Работа</b><small>Мягкий белый</small></button>
+      <button data-preset="evening"><b>Вечер</b><small>Тёплое дыхание</small></button>
+      <button data-preset="gaming"><b>Игра</b><small>Яркий красный</small></button>
+      <button data-preset="matrix"><b>Matrix</b><small>Зелёный дождь</small></button>
+      <button data-preset="party"><b>Party</b><small>Радужный водопад</small></button>
+      <button data-preset="off"><b>Выключить</b><small>Без подсветки</small></button>
+    </section>
+
+    <section class="grid">
+      <div class="card controls">
+        <div class="card-title"><div><p class="label">РУЧНАЯ НАСТРОЙКА</p><h3>Световой профиль</h3></div><button id="refresh" class="icon" title="Обновить">↻</button></div>
+        <label>Эффект<select id="effect"></select></label>
+        <div class="range-row"><label>Яркость<input id="brightness" type="range" min="0" max="9"><span class="range-scale"><small>Тускло</small><small>Ярко</small></span></label><label>Скорость эффекта<input id="speed" type="range" min="0" max="9"><span class="range-scale"><small>Медленно</small><small>Быстро</small></span></label></div>
+        <div class="color-row"><label id="colorLabel">Цвет<input id="color" type="color" value="#ffffff"></label><label class="switch-row"><input id="rainbow" type="checkbox"><span class="switch"></span>Радуга</label></div>
+        <p id="colorHint" class="field-hint" hidden></p>
+        <fieldset><legend>Направление</legend><label><input type="radio" name="direction" value="0"> Слева направо</label><label><input type="radio" name="direction" value="1"> Справа налево</label></fieldset>
+        <button id="apply" class="primary">Применить настройки</button>
+      </div>
+
+      <aside class="card side">
+        <p class="label">СЕРВИС</p><h3>Часы и состояние</h3>
+        <div class="metric"><span>Время компьютера</span><b id="clock">—</b></div>
+        <button id="syncTime" class="secondary">Синхронизировать часы</button>
+        <div class="notice"><b>Безопасная запись</b><p>Перед изменением панель читает текущие 48 байт и сохраняет экран, изображения и остальные параметры.</p></div>
+      </aside>
+    </section>
+    <footer>Работает локально · Данные не отправляются в интернет · VID 320F / PID 5055</footer>
+  </main>
+  <div id="toast" role="status"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
